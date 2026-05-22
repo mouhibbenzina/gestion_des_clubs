@@ -1,30 +1,296 @@
 {% extends 'base.html.twig' %}
+
 {% block title %}Candidatures{% endblock %}
+
 {% block body %}
-<div class="container mt-4">
-    <h1>Candidatures</h1>
-    <table class="table table-bordered">
-        <thead><tr><th>Candidat</th><th>Offre</th><th>Statut</th><th>Date</th><th>Actions</th></tr></thead>
-        <tbody>
-        {% for c in candidatures %}
-        <tr>
-            <td>{{ c.user.firstname }} {{ c.user.lastname }}</td>
-            <td>{{ c.recrutement.title }}</td>
-            <td><span class="badge bg-{{ c.status == 'accepted' ? 'success' : (c.status == 'rejected' ? 'danger' : 'warning') }}">{{ c.status }}</span></td>
-            <td>{{ c.submittedAt|date('d/m/Y') }}</td>
-            <td>
-                <form action="{{ path('candidature_status', {id: c.id, status: 'accepted'}) }}" method="post" style="display:inline">
-                    <button class="btn btn-sm btn-success">Accepter</button>
-                </form>
-                <form action="{{ path('candidature_status', {id: c.id, status: 'rejected'}) }}" method="post" style="display:inline">
-                    <button class="btn btn-sm btn-danger">Rejeter</button>
-                </form>
-            </td>
-        </tr>
-        {% else %}
-        <tr><td colspan="5">Aucune candidature.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
+
+{% include 'navbar/navbar.html.twig' %}
+
+<div class="blob-bg" id="blobBg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+    <div class="blob blob-5"></div>
 </div>
+
+<div class="cand-page py-4">
+    <div class="container">
+
+        {% for flash in app.flashes('success') %}
+            <div class="alert-flash success mb-2">{{ flash }}</div>
+        {% endfor %}
+
+        <div class="hero-section mb-4">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-8">
+                    <span class="hero-badge">Candidatures</span>
+                    <h1 class="hero-title mt-2">Candidatures reçues</h1>
+                    <p class="hero-text mt-3">Consultez et gérez les candidatures aux offres de recrutement.</p>
+                </div>
+                <div class="col-lg-4">
+                    <div class="hero-stats">
+                        <div class="stat-box">
+                            <div class="stat-num">{{ candidatures|length }}</div>
+                            <div class="stat-lbl">Total</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-num">{{ candidatures|filter(c => c.status == 'pending')|length }}</div>
+                            <div class="stat-lbl">En attente</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for c in candidatures %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="cand-card h-100">
+                        <div class="cand-card-header">
+                            <div class="cand-user">
+                                <div class="cand-avatar">{{ c.user.prenom|slice(0,1)|upper }}{{ c.user.nom|slice(0,1)|upper }}</div>
+                                <div>
+                                    <div class="cand-user-name">{{ c.user.prenom }} {{ c.user.nom }}</div>
+                                    <div class="cand-offre">{{ c.recrutement.title }}</div>
+                                </div>
+                            </div>
+                            <span class="cand-badge cand-{{ c.status }}">{{ c.status == 'accepted' ? 'Acceptée' : (c.status == 'rejected' ? 'Rejetée' : 'En attente') }}</span>
+                        </div>
+                        <div class="cand-card-body">
+                            {% if c.message %}
+                                <p class="cand-message">{{ c.message }}</p>
+                            {% endif %}
+                            {% if c.cvFilename %}
+                                <div class="cand-cv">📄 <a href="{{ asset('uploads/cv/' ~ c.cvFilename) }}" target="_blank" class="cand-cv-link">Voir le CV</a></div>
+                            {% endif %}
+                            <div class="cand-date">Soumis le {{ c.submittedAt|date('d/m/Y') }}</div>
+                        </div>
+                        <div class="cand-card-footer">
+                            <form action="{{ path('candidature_status', {id: c.id, status: 'accepted'}) }}" method="post" style="display:inline">
+                                <button class="cand-btn success">Accepter</button>
+                            </form>
+                            <form action="{{ path('candidature_status', {id: c.id, status: 'rejected'}) }}" method="post" style="display:inline">
+                                <button class="cand-btn danger">Rejeter</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="col-12">
+                    <div class="empty-box text-center">
+                        <h2 class="fw-bold text-white mb-3">Aucune candidature</h2>
+                        <p class="text-light opacity-75 mb-0">Aucune candidature pour le moment.</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+<style>
+
+.blob-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 70% 40%, #e84c0e 0%, #b81c05 35%, #7a0a0e 65%, #2d0520 100%);
+}
+.blob {
+    position: absolute;
+    border-radius: 50%;
+    mix-blend-mode: screen;
+    filter: blur(2px);
+}
+.blob-1 { width: 340px; height: 340px; background: radial-gradient(circle at 40% 35%, #ffaa00, #e85c00 55%, transparent 80%); top: -60px; right: 100px; animation: float1 9s ease-in-out infinite; }
+.blob-2 { width: 180px; height: 180px; background: radial-gradient(circle at 45% 40%, #ffd060, #ff8800 60%, transparent 80%); top: 20px; right: 330px; animation: float2 11s ease-in-out infinite; }
+.blob-3 { width: 420px; height: 360px; background: radial-gradient(circle at 50% 45%, #ff6a00 0%, #dd2200 50%, transparent 75%); bottom: -100px; right: -40px; animation: float3 13s ease-in-out infinite; }
+.blob-4 { width: 260px; height: 200px; background: radial-gradient(circle at 50% 50%, #ff4500 0%, #9e0a00 55%, transparent 80%); bottom: 20px; left: 80px; animation: float4 10s ease-in-out infinite; }
+.blob-5 { width: 90px; height: 90px; background: radial-gradient(circle at 45% 40%, #ffc040, #ff7800 60%, transparent 80%); top: 130px; right: 260px; animation: float5 7s ease-in-out infinite; }
+.sparkle { position: absolute; width: 3px; height: 3px; background: rgba(255,255,255,0.55); border-radius: 50%; }
+
+@keyframes float1 { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(-18px, 22px) scale(1.04); } 66% { transform: translate(12px, -14px) scale(0.97); } }
+@keyframes float2 { 0%,100% { transform: translate(0,0) scale(1); } 40% { transform: translate(20px, 18px) scale(1.06); } 70% { transform: translate(-10px, -8px) scale(0.95); } }
+@keyframes float3 { 0%,100% { transform: translate(0,0) scale(1); } 30% { transform: translate(-25px, -20px) scale(1.03); } 60% { transform: translate(15px, 12px) scale(0.98); } }
+@keyframes float4 { 0%,100% { transform: translate(0,0) scale(1); } 45% { transform: translate(22px, -18px) scale(1.05); } 75% { transform: translate(-12px, 10px) scale(0.96); } }
+@keyframes float5 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-14px, 20px) scale(1.1); } }
+
+body { min-height: 100vh; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,200,170,0.2); border-radius: 20px; }
+
+.cand-page .container { max-width: 1480px; }
+.cand-page { min-height: 100vh; }
+
+.hero-section {
+    background: rgba(18, 5, 20, 0.55);
+    border: 1px solid rgba(255, 140, 50, 0.15);
+    backdrop-filter: blur(18px);
+    border-radius: 20px;
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.hero-section::before {
+    content: '';
+    position: absolute;
+    width: 240px; height: 240px;
+    background: radial-gradient(circle, rgba(232,76,14,0.12), transparent 70%);
+    border-radius: 50%;
+    top: -100px; right: -80px;
+    pointer-events: none;
+}
+.hero-badge {
+    background: linear-gradient(135deg, #e85c00, #b81c05);
+    color: white;
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    box-shadow: 0 2px 10px rgba(232,92,0,0.35);
+}
+.hero-title { color: white; font-size: 2rem; font-weight: 800; line-height: 1.2; }
+.hero-text { color: rgba(255,200,170,0.7); font-size: 0.95rem; line-height: 1.7; max-width: 520px; margin-bottom: 0; }
+
+.hero-stats { display: flex; gap: 12px; justify-content: flex-end; }
+.stat-box {
+    background: rgba(18,5,20,0.5);
+    border: 1px solid rgba(255,140,50,0.1);
+    border-radius: 16px;
+    padding: 18px 20px;
+    text-align: center;
+    flex: 1;
+    backdrop-filter: blur(8px);
+}
+.stat-num { font-size: 1.8rem; font-weight: 800; color: white; line-height: 1; }
+.stat-lbl { font-size: 0.75rem; color: rgba(255,200,170,0.55); margin-top: 4px; font-weight: 500; }
+
+.alert-flash {
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    backdrop-filter: blur(8px);
+}
+.alert-flash.success { background: rgba(232,92,0,0.12); border: 1px solid rgba(255,153,68,0.25); color: #ff9944; }
+
+.cand-card {
+    background: rgba(18, 5, 20, 0.5);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 140, 50, 0.1);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+}
+.cand-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(255, 140, 50, 0.3);
+    box-shadow: 0 12px 40px rgba(232,92,0,0.15);
+}
+
+.cand-card-header {
+    padding: 1rem 1rem 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+.cand-user { display: flex; align-items: center; gap: 10px; }
+.cand-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, #e85c00, #b81c05);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 700; font-size: 0.75rem;
+    flex-shrink: 0;
+}
+.cand-user-name { font-size: 0.85rem; font-weight: 700; color: white; }
+.cand-offre { font-size: 0.72rem; color: rgba(255,200,170,0.55); }
+
+.cand-badge {
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.cand-pending { background: rgba(234,179,8,0.12); color: #facc15; border: 1px solid rgba(250,204,21,0.2); }
+.cand-accepted { background: rgba(34,197,94,0.12); color: #4ade80; border: 1px solid rgba(74,222,128,0.25); }
+.cand-rejected { background: rgba(220,53,69,0.12); color: #ff6b81; border: 1px solid rgba(255,107,129,0.2); }
+
+.cand-card-body { padding: 0.5rem 1rem; flex: 1; }
+.cand-message { color: rgba(255,200,170,0.7); font-size: 0.85rem; line-height: 1.6; margin-bottom: 8px; }
+.cand-cv { font-size: 0.82rem; margin-bottom: 6px; }
+.cand-cv-link { color: #ff9944; text-decoration: none; }
+.cand-cv-link:hover { text-decoration: underline; }
+.cand-date { font-size: 0.75rem; color: rgba(255,200,170,0.4); }
+
+.cand-card-footer {
+    padding: 0.5rem 1rem 1rem;
+    display: flex;
+    gap: 6px;
+}
+.cand-btn {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: none;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    text-align: center;
+}
+.cand-btn.success {
+    background: rgba(34,197,94,0.1);
+    border: 1px solid rgba(34,197,94,0.2);
+    color: #4ade80;
+}
+.cand-btn.success:hover { background: rgba(34,197,94,0.2); }
+.cand-btn.danger {
+    background: rgba(220,53,69,0.1);
+    border: 1px solid rgba(255,107,129,0.2);
+    color: #ff6b81;
+}
+.cand-btn.danger:hover { background: rgba(220,53,69,0.2); }
+
+.empty-box {
+    padding: 60px 20px; border-radius: 20px;
+    background: rgba(18,5,20,0.45);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,140,50,0.08);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+</style>
+
+<script>
+(function() {
+    const bg = document.getElementById('blobBg');
+    if (!bg) return;
+    const positions = [
+        [12,8],[25,60],[40,25],[55,80],[68,15],[75,50],[85,35],[90,70],[5,45],[50,5],[30,90],[60,55],[80,20],[15,75],[45,40]
+    ];
+    positions.forEach(([left, top]) => {
+        const s = document.createElement('div');
+        s.className = 'sparkle';
+        s.style.left = left + '%';
+        s.style.top = top + '%';
+        s.style.opacity = (0.2 + Math.random() * 0.5).toFixed(2);
+        s.style.animation = `float${(Math.floor(Math.random()*5)+1)} ${6+Math.random()*8}s ease-in-out infinite`;
+        s.style.animationDelay = (Math.random() * 4).toFixed(1) + 's';
+        bg.appendChild(s);
+    });
+})();
+</script>
+
 {% endblock %}
