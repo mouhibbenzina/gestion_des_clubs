@@ -1,0 +1,153 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier mon Profil{% endblock %}
+
+{% block body %}
+{% include 'navbar/navbar.html.twig' %}
+
+<div class="edit-page">
+  <div class="edit-card">
+    <div class="edit-header">
+      <div class="edit-avatar">
+        {% if user.photo %}
+          <img src="{{ asset('uploads/photos/' ~ user.photo) }}" alt="{{ user.prenom }}">
+        {% else %}
+          <div class="avatar-initials">{{ user.prenom|slice(0,1)|upper }}{{ user.nom|slice(0,1)|upper }}</div>
+        {% endif %}
+      </div>
+      <h1>Modifier mon profil</h1>
+      <p class="edit-sub">Mettez à jour vos informations personnelles</p>
+    </div>
+
+    {% for label, messages in app.flashes %}
+      {% for msg in messages %}
+        <div class="alert alert-{{ label }}">{{ msg }}</div>
+      {% endfor %}
+    {% endfor %}
+
+    <form method="post" enctype="multipart/form-data" class="edit-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Prénom</label>
+          <input type="text" name="prenom" value="{{ user.prenom }}" required>
+        </div>
+        <div class="form-group">
+          <label>Nom</label>
+          <input type="text" name="nom" value="{{ user.nom }}" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" value="{{ user.email }}" required>
+      </div>
+
+      <div class="form-group">
+        <label>Matricule</label>
+        <input type="text" name="matricule" value="{{ user.matricule ?: '' }}">
+      </div>
+
+      <div class="form-group">
+        <label>Photo de profil</label>
+        <div class="file-input-wrap">
+          <input type="file" name="photo" accept="image/*" id="photoInput">
+          <label for="photoInput" class="file-label">Choisir une image</label>
+          <span class="file-name" id="fileName">Aucun fichier choisi</span>
+        </div>
+      </div>
+
+      <div class="edit-actions">
+        <button type="submit" class="btn-profile">Enregistrer</button>
+        <a href="{{ path('app_profile') }}" class="btn-profile btn-profile-secondary">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  body { background: #060612; min-height: 100vh; }
+  .edit-page {
+    display: flex; align-items: center; justify-content: center;
+    padding: 40px 20px; min-height: calc(100vh - 56px);
+  }
+  .edit-card {
+    width: 100%; max-width: 520px;
+    background: rgba(18,5,20,0.5);
+    border: 1px solid rgba(255,140,50,0.1);
+    border-radius: 24px; overflow: hidden;
+    backdrop-filter: blur(14px);
+  }
+  .edit-header {
+    text-align: center; padding: 36px 32px 20px;
+    background: linear-gradient(180deg, rgba(232,92,0,0.08), transparent);
+  }
+  .edit-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    margin: 0 auto 14px; overflow: hidden;
+    border: 3px solid rgba(255,140,50,0.2);
+    background: linear-gradient(135deg, #e85c00, #b81c05);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .edit-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .edit-header h1 { font-size: 1.3rem; font-weight: 700; color: white; margin: 0 0 4px; }
+  .edit-sub { font-size: 13px; color: rgba(255,200,170,0.5); margin: 0; }
+
+  .alert {
+    margin: 0 32px; padding: 12px 16px; border-radius: 12px; font-size: 13px;
+  }
+  .alert-success { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); color: #6ee7b7; }
+  .alert-error { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color: #fca5a5; }
+
+  .edit-form { padding: 24px 32px 32px; }
+  .form-row { display: flex; gap: 12px; }
+  .form-row .form-group { flex: 1; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label {
+    display: block; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.2px;
+    color: rgba(255,255,255,0.28); margin-bottom: 6px;
+  }
+  .form-group input[type="text"],
+  .form-group input[type="email"] {
+    width: 100%; padding: 12px 16px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px; color: #fff; font-size: 14px;
+    font-family: inherit; outline: none; transition: all 0.3s;
+  }
+  .form-group input:focus {
+    border-color: #e85c00; background: rgba(232,92,0,0.04);
+    box-shadow: 0 0 0 4px rgba(232,92,0,0.08);
+  }
+
+  .file-input-wrap { display: flex; align-items: center; gap: 10px; }
+  .file-input-wrap input[type="file"] { display: none; }
+  .file-label {
+    padding: 10px 18px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    background: rgba(232,92,0,0.1); color: #ff9944;
+    border: 1px solid rgba(255,140,50,0.2); cursor: pointer; transition: 0.2s;
+  }
+  .file-label:hover { background: rgba(232,92,0,0.2); }
+  .file-name { font-size: 12px; color: rgba(255,200,170,0.4); }
+
+  .edit-actions { display: flex; gap: 10px; margin-top: 24px; }
+  .btn-profile {
+    flex: 1; text-align: center; padding: 12px; border-radius: 12px;
+    font-size: 13px; font-weight: 600; text-decoration: none;
+    background: linear-gradient(135deg, #e85c00, #b81c05); color: white;
+    border: none; cursor: pointer; transition: 0.2s; font-family: inherit;
+  }
+  .btn-profile:hover { opacity: 0.92; transform: translateY(-2px); }
+  .btn-profile-secondary {
+    background: rgba(232,92,0,0.08); color: rgba(255,200,170,0.7);
+    border: 1px solid rgba(255,140,50,0.15);
+  }
+  .btn-profile-secondary:hover { background: rgba(232,92,0,0.15); color: white; }
+</style>
+
+<script>
+  document.getElementById('photoInput')?.addEventListener('change', function() {
+    document.getElementById('fileName').textContent = this.files[0]?.name || 'Aucun fichier choisi';
+  });
+</script>
+{% endblock %}
