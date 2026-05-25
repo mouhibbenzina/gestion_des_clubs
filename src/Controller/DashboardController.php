@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Repository\ClubMemberRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -10,8 +11,13 @@ use Symfony\Component\Routing\Attribute\Route;
 class DashboardController extends AbstractController
 {
     #[Route('/dashboard', name: 'dashboard')]
-    public function index(): Response
+    public function index(ClubMemberRepository $clubMemberRepo): Response
     {
-        return $this->render('dashboard/my_dashboard.html.twig');
+        $user = $this->getUser();
+        $clubMemberships = $clubMemberRepo->findBy(['user' => $user]);
+
+        return $this->render('dashboard/my_dashboard.html.twig', [
+            'clubMemberships' => $clubMemberships,
+        ]);
     }
 }

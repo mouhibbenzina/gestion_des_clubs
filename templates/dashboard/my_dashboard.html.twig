@@ -28,12 +28,45 @@
         <section class="section-card mb-4">
             <div class="section-header">
                 <h2 class="section-title">Mes Clubs</h2>
+                <span class="badge-count">{{ clubMemberships|length }}</span>
             </div>
-            <div class="empty-box text-center">
-                <h3 class="fw-bold text-white mb-3">Aucun club</h3>
-                <p class="text-light opacity-75">Vous n'êtes membre d'aucun club pour le moment.</p>
-                <a href="{{ path('app_club_index') }}" class="hero-btn-primary mt-3 d-inline-block">Découvrir les clubs</a>
-            </div>
+            {% if clubMemberships|length > 0 %}
+                <div class="club-list">
+                    {% for membership in clubMemberships %}
+                        <div class="club-card">
+                            <div class="club-card-left">
+                                {% if membership.club.logo %}
+                                    <img src="{{ asset('uploads/logos/' ~ membership.club.logo) }}" alt="{{ membership.club.name }}" class="club-logo">
+                                {% else %}
+                                    <div class="club-logo-placeholder">{{ membership.club.name|first|upper }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="club-card-body">
+                                <div class="d-flex align-items-start justify-content-between gap-2">
+                                    <div>
+                                        <h3 class="club-card-title">{{ membership.club.name }}</h3>
+                                        <div class="club-card-meta">
+                                            <span class="club-domain">{{ membership.club.domain }}</span>
+                                            <span class="club-role {{ membership.role|lower }}">{{ membership.role }}</span>
+                                        </div>
+                                        <p class="club-card-desc">{{ membership.club.description|slice(0, 120) ~ (membership.club.description|length > 120 ? '...' : '') }}</p>
+                                    </div>
+                                </div>
+                                <div class="club-card-footer">
+                                    <span class="club-joined">Membre depuis {{ membership.joinedAt|date('d/m/Y') }}</span>
+                                    <a href="{{ path('app_club_show', {'id': membership.club.id}) }}" class="club-card-link">Voir le club →</a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-box text-center">
+                    <h3 class="fw-bold text-white mb-3">Aucun club</h3>
+                    <p class="text-light opacity-75">Vous n'êtes membre d'aucun club pour le moment.</p>
+                    <a href="{{ path('app_club_index') }}" class="hero-btn-primary mt-3 d-inline-block">Découvrir les clubs</a>
+                </div>
+            {% endif %}
         </section>
 
         <section class="section-card">
@@ -123,6 +156,69 @@ body { min-height: 100vh; }
     font-weight: 700;
     margin: 0;
 }
+
+.badge-count {
+    background: linear-gradient(135deg, #e85c00, #b81c05);
+    color: white;
+    padding: 2px 12px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.club-list { display: flex; flex-direction: column; gap: 10px; }
+
+.club-card {
+    display: flex;
+    align-items: stretch;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,140,50,0.08);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: 0.2s;
+}
+.club-card:hover { border-color: rgba(255,140,50,0.25); background: rgba(232,92,0,0.04); }
+
+.club-card-left {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    background: rgba(232,92,0,0.06);
+    border-right: 1px solid rgba(255,140,50,0.08);
+}
+
+.club-logo { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; }
+.club-logo-placeholder {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, #e85c00, #b81c05);
+    color: white; font-weight: 800; font-size: 1.2rem;
+    display: flex; align-items: center; justify-content: center;
+}
+
+.club-card-body { padding: 14px 18px; flex: 1; min-width: 0; }
+.club-card-title { font-size: 0.95rem; font-weight: 700; color: white; margin: 0 0 2px; }
+.club-card-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 0.75rem; margin-bottom: 6px; }
+.club-domain { color: rgba(255,200,170,0.5); }
+.club-role {
+    padding: 1px 8px; border-radius: 50px; font-weight: 600;
+}
+.club-role.president { background: rgba(232,92,0,0.15); color: #ff9944; border: 1px solid rgba(255,153,68,0.2); }
+.club-role.membre { background: rgba(99,102,241,0.1); color: #a5b4fc; border: 1px solid rgba(165,180,252,0.2); }
+.club-card-desc { color: rgba(255,200,170,0.45); font-size: 0.78rem; margin: 0; line-height: 1.5; }
+.club-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.04);
+}
+.club-joined { font-size: 0.7rem; color: rgba(255,200,170,0.35); }
+.club-card-link {
+    font-size: 0.78rem; font-weight: 600; color: #a78bfa; text-decoration: none;
+}
+.club-card-link:hover { color: white; }
 
 .empty-box {
     padding: 40px 20px;
