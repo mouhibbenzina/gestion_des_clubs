@@ -53,9 +53,14 @@
                 {{ form_widget(form.club, {'attr': {'class': 'form-select'}}) }}
                 {{ form_errors(form.club) }}
             </div>
+            <div class="mb-3">
+                {{ form_label(form.status, 'Statut', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(form.status, {'attr': {'class': 'form-select'}}) }}
+                {{ form_errors(form.status) }}
+            </div>
             <div class="d-flex gap-3">
                 <button type="submit" class="hero-btn-primary">Enregistrer</button>
-                <a href="{{ path('recrutement_index') }}" class="hero-btn-secondary">Annuler</a>
+                <a href="{{ path(is_granted('ROLE_ADMIN') ? 'recrutement_index' : 'president_dashboard') }}" class="hero-btn-secondary">Annuler</a>
             </div>
             {{ form_end(form) }}
         </div>

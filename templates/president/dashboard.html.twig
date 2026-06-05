@@ -6,40 +6,92 @@
 <div class="dash-page py-4">
   <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-4">
-      <h1 class="text-white fw-bold m-0">👑 Espace Président</h1>
+      <div>
+        <a href="{{ path('app_home') }}" class="btn-sm-add" style="background:#7b2ff7; text-decoration:none; margin-right:12px;">← Accueil</a>
+        <h1 class="text-white fw-bold m-0 d-inline">👑 Espace Président</h1>
+      </div>
       <span class="text-light opacity-75">{{ app.user.prenom }} {{ app.user.nom }}</span>
     </div>
 
-    <div class="row g-4 mb-4">
-      <div class="col-md-4">
-        <div class="dash-card">
-          <div class="card-icon" style="background:rgba(123,47,247,0.15); color:#a78bfa;">📋</div>
-          <h4>Mes Clubs</h4>
-          <p class="card-desc">Gérer les clubs dont vous êtes président.</p>
-          <a href="{{ path('app_club_index') }}" class="card-link">Voir les clubs →</a>
+    {% for label, messages in app.flashes %}
+      {% for msg in messages %}
+        <div class="alert alert-{{ label == 'error' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-      </div>
-      <div class="col-md-4">
-        <div class="dash-card">
-          <div class="card-icon" style="background:rgba(241,7,163,0.15); color:#f472b6;">📅</div>
-          <h4>Événements</h4>
-          <p class="card-desc">Créer et gérer les événements de votre club.</p>
-          <a href="{{ path('app_evenement_index') }}" class="card-link">Voir les événements →</a>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="dash-card">
-          <div class="card-icon" style="background:rgba(201,168,76,0.15); color:#fbbf24;">👥</div>
-          <h4>Membres</h4>
-          <p class="card-desc">Gérer les adhésions et les membres du club.</p>
-          <a href="#" class="card-link">Gérer les membres →</a>
+      {% endfor %}
+    {% endfor %}
+
+    <div class="section-card mb-4">
+      <h3 class="text-white fw-bold mb-3" style="border-left:4px solid #38bdf8; padding-left:14px;">Bienvenue sur votre tableau de bord</h3>
+      <p class="text-light opacity-50 mb-0">Depuis cet espace, vous pouvez gérer l'ensemble de vos clubs et événements.</p>
+    </div>
+
+    <div class="row g-4 mt-5">
+      <div class="col-12">
+        <div class="club-section">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="section-title m-0">📋 Mes Clubs</h4>
+            <a href="{{ path('app_club_new') }}" class="hero-btn-primary-sm">+ Proposer un club</a>
+          </div>
+          {% if clubs|length > 0 %}
+            <div class="club-list">
+              {% for club in clubs %}
+                <div class="club-list-item">
+                  <div class="club-list-info">
+                    <span class="club-list-name">{{ club.name }}</span>
+                    <span class="club-list-domain">{{ club.domain }} · {{ club.clubMembers|length }} membre(s) · Code: {{ club.code }}</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="club-list-status status-{{ club.status }}">{{ club.status }}</span>
+                    <a href="{{ path('app_club_show', {'id': club.id}) }}" class="cand-btn accept" style="text-decoration:none">Voir</a>
+                    <a href="{{ path('app_club_edit', {'id': club.id}) }}" class="cand-btn accept" style="text-decoration:none">Modifier</a>
+                    <a href="{{ path('app_club_manage', {'id': club.id}) }}" class="cand-btn accept" style="text-decoration:none;background:rgba(99,102,241,0.15);color:#a5b4fc;border-color:rgba(165,180,252,0.25);">Gérer</a>
+                    {{ include('club/_delete_form.html.twig') }}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-light opacity-50 mb-0">Vous n'avez pas encore de club.</p>
+          {% endif %}
         </div>
       </div>
     </div>
 
-    <div class="welcome-box">
-      <h3>Bienvenue sur votre tableau de bord</h3>
-      <p>Depuis cet espace, vous pouvez gérer vos clubs, leurs événements et leurs membres.</p>
+    <div class="row g-4 mt-5">
+      <div class="col-12">
+        <div class="club-section">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="section-title m-0">📅 Mes Événements</h4>
+            <a href="{{ path('app_evenement_new') }}" class="hero-btn-primary-sm">+ Proposer un événement</a>
+          </div>
+          {% if eventsByClub|length > 0 %}
+            {% for group in eventsByClub %}
+              {% if group.events|length > 0 %}
+                <h5 class="event-club-name">{{ group.club.name }}</h5>
+                <div class="club-list mb-3">
+                  {% for event in group.events %}
+                    <div class="club-list-item">
+                      <div class="club-list-info">
+                        <span class="club-list-name">{{ event.nomEvenement }}</span>
+                        <span class="club-list-domain">{{ event.dateDebut|date('d/m/Y') }} — {{ event.lieu }}</span>
+                      </div>
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="club-list-status status-{{ event.status }}">{{ event.status }}</span>
+                        <a href="{{ path('app_evenement_edit', {'id': event.id}) }}" class="cand-btn accept" style="text-decoration:none">Modifier</a>
+                        {% include 'evenement/_delete_form.html.twig' with {evenement: event} %}
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          {% else %}
+            <p class="text-light opacity-50 mb-0">Vous n'avez pas encore d'événement.</p>
+          {% endif %}
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -47,29 +99,62 @@
 <style>
   body { background:#0b0b1e; min-height:100vh; }
   .dash-page { min-height:100vh; }
-  .dash-card {
+
+  .section-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 20px;
+    padding: 24px;
+  }
+  .btn-sm-add {
+    display:inline-block; padding:8px 18px; border-radius:50px;
+    color:white; font-weight:600; font-size:0.8rem;
+    text-decoration:none; transition:0.2s;
+  }
+  .btn-sm-add:hover { opacity:0.85; color:white; transform:scale(1.03); }
+  .club-section {
     background: rgba(255,255,255,0.05);
     border: 1px solid rgba(255,255,255,0.08);
     backdrop-filter: blur(14px);
     border-radius: 20px;
     padding: 28px 24px;
     height:100%;
-    transition:0.3s;
   }
-  .dash-card:hover { transform:translateY(-4px); border-color:rgba(168,85,247,0.3); }
-  .card-icon { display:inline-flex; width:48px; height:48px; border-radius:14px; align-items:center; justify-content:center; font-size:1.4rem; margin-bottom:14px; }
-  .dash-card h4 { color:white; font-weight:700; font-size:1.1rem; margin-bottom:6px; }
-  .card-desc { color:rgba(255,255,255,0.5); font-size:0.85rem; margin-bottom:14px; }
-  .card-link { color:#a78bfa; text-decoration:none; font-weight:600; font-size:0.85rem; }
-  .card-link:hover { color:white; }
-  .welcome-box {
-    background: rgba(255,255,255,0.04);
+  .section-title { color:white; font-weight:700; font-size:1.1rem; }
+  .hero-btn-primary-sm {
+    display:inline-block; padding:8px 18px; border-radius:12px;
+    background: linear-gradient(135deg, #e85c00, #b81c05);
+    color:white; font-weight:600; font-size:0.8rem; text-decoration:none;
+    transition:0.3s; white-space:nowrap;
+  }
+  .hero-btn-primary-sm:hover { background: linear-gradient(135deg, #ff6a00, #dd2200); color:white; }
+  .club-list { display:flex; flex-direction:column; gap:8px; }
+  .club-list-item {
+    display:flex; justify-content:space-between; align-items:center;
+    background: rgba(255,255,255,0.03);
     border: 1px solid rgba(255,255,255,0.06);
-    border-radius: 18px;
-    padding: 28px 32px;
-    margin-top: 8px;
+    border-radius: 12px; padding: 12px 16px;
+    transition:0.2s;
   }
-  .welcome-box h3 { color:white; font-weight:700; margin-bottom:8px; }
-  .welcome-box p { color:rgba(255,255,255,0.5); margin:0; font-size:0.9rem; }
+  .club-list-item:hover { border-color:rgba(168,85,247,0.2); }
+  .club-list-info { display:flex; flex-direction:column; gap:2px; }
+  .club-list-name { color:white; font-weight:600; font-size:0.9rem; }
+  .club-list-domain { color:rgba(255,255,255,0.4); font-size:0.75rem; }
+  .club-list-status {
+    font-size:0.7rem; font-weight:600; padding:4px 10px; border-radius:20px; text-transform:capitalize;
+  }
+  .status-active { background:rgba(34,197,94,0.15); color:#4ade80; }
+  .status-pending { background:rgba(234,179,8,0.15); color:#facc15; }
+  .status-rejected { background:rgba(239,68,68,0.15); color:#f87171; }
+  .event-club-name { color:rgba(255,255,255,0.6); font-size:0.85rem; font-weight:600; margin:0 0 6px 0; }
+  .cand-btn {
+    padding:4px 12px; border-radius:8px; border:none;
+    font-size:0.7rem; font-weight:600; cursor:pointer; transition:0.2s;
+  }
+  .cand-btn.accept { background:rgba(34,197,94,0.15); color:#4ade80; }
+  .cand-btn.accept:hover { background:rgba(34,197,94,0.25); }
+  .cand-btn.reject { background:rgba(239,68,68,0.15); color:#f87171; }
+  .cand-btn.reject:hover { background:rgba(239,68,68,0.25); }
+  .gap-2 { gap:8px; }
 </style>
 {% endblock %}

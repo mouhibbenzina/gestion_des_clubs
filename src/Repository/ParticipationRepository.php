@@ -16,6 +16,31 @@ class ParticipationRepository extends ServiceEntityRepository
         parent::__construct($registry, Participation::class);
     }
 
+    public function getMonthlyCounts(int $months = 12): array
+    {
+        $since = new \DateTime("-{$months} months");
+        $items = $this->createQueryBuilder('p')
+            ->select('p')
+            ->where('p.registeredAt >= :since')
+            ->setParameter('since', $since)
+            ->getQuery()
+            ->getResult();
+
+        $data = [];
+        foreach ($items as $p) {
+            $key = $p->getRegisteredAt()->format('Y-m');
+            $data[$key] = ($data[$key] ?? 0) + 1;
+        }
+
+        $series = [];
+        for ($i = $months - 1; $i >= 0; $i--) {
+            $d = new \DateTime("-{$i} months");
+            $key = $d->format('Y-m');
+            $series[] = ['label' => $d->format('M Y'), 'count' => $data[$key] ?? 0];
+        }
+        return $series;
+    }
+
     //    /**
     //     * @return Participation[] Returns an array of Participation objects
     //     */

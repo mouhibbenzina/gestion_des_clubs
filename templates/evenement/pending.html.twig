@@ -56,10 +56,12 @@
                         </div>
                         <div class="pending-actions mt-3">
                             <form method="POST" action="{{ path('app_evenement_review', {'id': evenement.id}) }}" class="d-flex gap-2">
+                                <input type="hidden" name="_token" value="{{ csrf_token('event-review' ~ evenement.id) }}">
                                 <input type="hidden" name="action" value="approve">
                                 <button type="submit" class="btn-approve">✓ Approuver</button>
                             </form>
                             <form method="POST" action="{{ path('app_evenement_review', {'id': evenement.id}) }}" class="d-flex gap-2">
+                                <input type="hidden" name="_token" value="{{ csrf_token('event-review' ~ evenement.id) }}">
                                 <input type="hidden" name="action" value="reject">
                                 <button type="submit" class="btn-reject">✕ Refuser</button>
                             </form>

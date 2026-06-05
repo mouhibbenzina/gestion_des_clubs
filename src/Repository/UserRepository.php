@@ -26,6 +26,16 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->getResult();
     }
 
+    public function findByNotRole(string $role): array
+    {
+        return $this->createQueryBuilder('u')
+            ->where('u.roles NOT LIKE :role OR u.roles IS NULL')
+            ->setParameter('role', '%'.$role.'%')
+            ->orderBy('u.nom', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void
     {
         if (!$user instanceof User) {

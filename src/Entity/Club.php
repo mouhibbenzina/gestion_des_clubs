@@ -13,9 +13,10 @@ use Doctrine\ORM\Mapping as ORM;
 class Club
 {
 
-    const STATUS_PENDING  = 'pending';
-    const STATUS_ACTIVE   = 'active';
-    const STATUS_REJECTED = 'rejected';
+    const STATUS_PENDING   = 'pending';
+    const STATUS_ACTIVE    = 'active';
+    const STATUS_REJECTED  = 'rejected';
+    const STATUS_SUSPENDED = 'suspended';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

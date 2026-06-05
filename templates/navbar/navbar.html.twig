@@ -45,35 +45,73 @@
 }
 .user-info { display: flex; align-items: center; gap: 8px; }
 .user-name { font-size: 13px; color: rgba(255,220,190,0.85); font-weight: 600; }
+.notif-badge {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:18px; height:18px; border-radius:50px;
+  background:#fbbf24; color:#0b0b1e;
+  font-size:10px; font-weight:800; padding:0 5px;
+  line-height:1;
+}
+.notif-drop-item {
+  display:block !important; white-space:normal !important;
+  font-size:0.78rem !important; color:rgba(255,200,170,0.7) !important;
+  padding:6px 16px !important; line-height:1.4 !important;
+}
+.notif-drop-item:hover { color:white !important; background:rgba(232,92,0,0.08) !important; }
 </style>
 
+<script>
+document.addEventListener('turbo:load', function() {
+  document.querySelectorAll('.dropdown-toggle').forEach(function(el) {
+    try { bootstrap.Dropdown.getOrCreateInstance(el); } catch(e) {}
+  });
+});
+</script>
+
 <nav class="top-nav">
-  <a class="nav-logo" href="{{ path('app_home') }}">
-    {% if app.user %}
-      <div class="user-info">
-        <div class="user-avatar-sm">{{ app.user.prenom|slice(0,1)|upper }}{{ app.user.nom|slice(0,1)|upper }}</div>
-        <span class="user-name">{{ app.user.prenom }} {{ app.user.nom }}</span>
-      </div>
-    {% else %}
+  {% if app.user %}
+    <div class="dropdown user-dropdown">
+      <button class="nav-logo dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" style="background:none;border:none;cursor:pointer;">
+        <div class="user-info">
+          <img src="{{ app.user.photo ? asset('uploads/photos/' ~ app.user.photo) : app.user.gravatarUrl(32) }}" alt="" class="user-avatar-sm" style="object-fit:cover;">
+          <span class="user-name">{{ app.user.prenom }} {{ app.user.nom }}</span>
+        </div>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-dark">
+        <li><a class="dropdown-item" href="{{ path('app_profile') }}" data-turbo="false">Mon Profil</a></li>
+        <li><hr class="dropdown-divider"></li>
+        {{ render(controller('App\\Controller\\NotificationController::navbar')) }}
+      </ul>
+    </div>
+  {% else %}
+    <a class="nav-logo" href="{{ path('app_home') }}">
       <span class="nav-logo-icon">C</span>
       ISET Clubs
-    {% endif %}
-  </a>
+    </a>
+  {% endif %}
 
   <div class="nav-center">
     <a href="{{ path('app_home') }}" class="nav-link{% if app.request.attributes.get('_route') == 'app_home' %} active{% endif %}">Accueil</a>
     <a href="{{ path('app_club_index') }}" class="nav-link{% if app.request.attributes.get('_route') starts with 'app_club' %} active{% endif %}">Clubs</a>
     <a href="{{ path('app_evenement_index') }}" class="nav-link{% if app.request.attributes.get('_route') starts with 'app_evenement' %} active{% endif %}">Événements</a>
     {% if app.user %}
-      <a href="{{ path('my_dashboard') }}" class="nav-link{% if app.request.attributes.get('_route') starts with 'my_' %} active{% endif %}">Mon tableau de bord</a>
-      <a href="{{ path('app_participation_index') }}" class="nav-link{% if app.request.attributes.get('_route') starts with 'app_participation' %} active{% endif %}">Mes participations</a>
+      {% if not is_granted('ROLE_ADMIN') %}
+      {% if not is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('app_participation_index') }}" class="nav-link{% if app.request.attributes.get('_route') starts with 'app_participation' %} active{% endif %}">Mes participations</a>
+      {% endif %}
+      {% endif %}
+      {% if is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('reclamation_index') }}" class="nav-link{% if app.request.attributes.get('_route') starts with 'reclamation' %} active{% endif %}">Réclamations</a>
+      {% endif %}
+      {% if is_granted('ROLE_PRESIDENT') or is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('feedback_index') }}" class="nav-link{% if app.request.attributes.get('_route') starts with 'feedback' %} active{% endif %}">Avis</a>
+      {% endif %}
     {% endif %}
     <a href="{{ path('recrutement_index') }}" class="nav-link{% if app.request.attributes.get('_route') starts with 'recrutement' %} active{% endif %}">Recrutements</a>
   </div>
 
   <div class="nav-right">
     {% if app.user %}
-      <a href="{{ path('app_profile') }}" class="nav-btn">Mon Profil</a>
       <a href="{{ path('app_dashboard') }}" class="nav-btn">Tableau de bord</a>
       <a href="{{ path('app_logout') }}" class="nav-btn">Déconnexion</a>
     {% else %}

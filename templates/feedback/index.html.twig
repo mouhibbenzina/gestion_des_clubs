@@ -46,35 +46,50 @@
         </div>
 
         <div class="row g-4">
-            {% for f in feedbacks %}
-                <div class="col-md-6 col-lg-4">
-                    <div class="fb-card h-100">
-                        <div class="fb-header">
-                            <div class="fb-user">
-                                <div class="fb-avatar">{{ f.user.prenom|slice(0,1)|upper }}{{ f.user.nom|slice(0,1)|upper }}</div>
-                                <div>
-                                    <div class="fb-user-name">{{ f.user.prenom }} {{ f.user.nom }}</div>
-                                    <div class="fb-event-name">{{ f.evenement.nomEvenement }}</div>
-                                </div>
-                            </div>
-                            <div class="fb-rating">
-                                {% for i in 1..5 %}
-                                    <span class="star {{ i <= f.rating ? 'filled' : '' }}">★</span>
-                                {% endfor %}
-                            </div>
-                        </div>
-                        <div class="fb-body">
-                            <p class="fb-content">{{ f.content }}</p>
-                        </div>
-                        <div class="fb-footer">
-                            <span class="fb-date">{{ f.createdAt|date('d/m/Y') }}</span>
-                            <form action="{{ path('feedback_delete', {id: f.id}) }}" method="post" style="display:inline" onsubmit="return confirm('Supprimer ce feedback ?')">
-                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ f.id) }}">
-                                <button class="fb-delete-btn">Supprimer</button>
-                            </form>
-                        </div>
+            {% for group in clubGroups %}
+                <div class="col-12">
+                    <div class="club-group-header">
+                        <h2 class="club-group-title">{{ group.club.name }}</h2>
                     </div>
                 </div>
+                {% for eg in group.events %}
+                    <div class="col-12">
+                        <div class="event-group-header">
+                            <h3 class="event-group-title">{{ eg.event.nomEvenement }}</h3>
+                        </div>
+                    </div>
+                    {% for f in eg.feedbacks %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="fb-card h-100">
+                            <div class="fb-header">
+                                <div class="fb-user">
+                                    <div class="fb-avatar">{{ f.user.prenom|slice(0,1)|upper }}{{ f.user.nom|slice(0,1)|upper }}</div>
+                                    <div>
+                                        <div class="fb-user-name">{{ f.user.prenom }} {{ f.user.nom }}</div>
+                                    </div>
+                                </div>
+                                <div class="fb-rating">
+                                    {% for i in 1..5 %}
+                                        <span class="star {{ i <= f.rating ? 'filled' : '' }}">★</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="fb-body">
+                                <p class="fb-content">{{ f.content }}</p>
+                            </div>
+                            <div class="fb-footer">
+                                <span class="fb-date">{{ f.createdAt|date('d/m/Y') }}</span>
+                                {% if is_granted('ROLE_ADMIN') or (app.user and app.user == f.user) %}
+                                <form action="{{ path('feedback_delete', {id: f.id}) }}" method="post" style="display:inline" onsubmit="return confirm('Supprimer ce feedback ?')">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ f.id) }}">
+                                    <button class="fb-delete-btn">Supprimer</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+                {% endfor %}
             {% else %}
                 <div class="col-12">
                     <div class="empty-box text-center">
@@ -242,6 +257,19 @@ body { min-height: 100vh; }
     backdrop-filter: blur(14px);
     border: 1px solid rgba(255,140,50,0.08);
     box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+.event-group-header {
+    display: flex; align-items: baseline; gap: 12px;
+    margin-bottom: 8px; margin-top: 8px;
+}
+.club-group-header {
+    margin-bottom: 4px; margin-top: 12px;
+}
+.club-group-title {
+    color: white; font-weight: 800; font-size: 1.5rem; margin: 0;
+}
+.event-group-title {
+    color: rgba(255,255,255,0.75); font-weight: 600; font-size: 1rem; margin: 0 0 8px 0;
 }
 </style>
 

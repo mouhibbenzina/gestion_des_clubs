@@ -69,12 +69,14 @@
                             <div class="rec-date">{{ r.createdAt|date('d/m/Y') }}</div>
                         </div>
                         <div class="rec-card-footer">
+                            {% if is_granted('ROLE_ADMIN') %}
                             <form action="{{ path('reclamation_status', {id: r.id, status: 'processed'}) }}" method="post" style="display:inline">
                                 <button class="rec-btn info">Traiter</button>
                             </form>
                             <form action="{{ path('reclamation_status', {id: r.id, status: 'closed'}) }}" method="post" style="display:inline">
                                 <button class="rec-btn success">Clôturer</button>
                             </form>
+                            {% endif %}
                         </div>
                     </div>
                 </div>

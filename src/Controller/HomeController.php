@@ -25,13 +25,15 @@ class HomeController extends AbstractController
         $totalUsers = count($userRepo->findAll());
 
         return $this->render('home/index.html.twig', [
-            'activeClubs' => $activeClubs,
-            'upcomingEvents' => $upcomingEvents,
-            'openRecruitments' => $openRecruitments,
-            'totalUsers' => $totalUsers,
-            'clubCount' => count($activeClubs),
-            'eventCount' => count($upcomingEvents),
-            'recruitmentCount' => count($openRecruitments),
+            'activeClubs'       => $activeClubs,
+            'upcomingEvents'    => $upcomingEvents,
+            'openRecruitments'  => $openRecruitments,
+            'totalUsers'        => $totalUsers,
+            'clubCount'         => count($activeClubs),
+            'eventCount'        => count($upcomingEvents),
+            'recruitmentCount'  => count($openRecruitments),
+            'topRatedEvents'    => $eventRepo->findTopRated(10),
+            'mostActiveClubs'   => $clubRepo->findMostActive(10),
         ]);
     }
 }

@@ -11,6 +11,8 @@
 !public/uploads/logos/.gitkeep
 /public/uploads/evenements/*
 !public/uploads/evenements/.gitkeep
+/public/uploads/photos/*
+!public/uploads/photos/.gitkeep
 /var/
 /vendor/
 ###< symfony/framework-bundle ###

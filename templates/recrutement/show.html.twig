@@ -53,26 +53,17 @@
                     <div class="d-flex gap-3 mt-4">
                         <a href="{{ path('candidature_new', {recrutementId: recrutement.id}) }}" class="hero-btn-primary">Postuler</a>
                         <a href="{{ path('recrutement_index') }}" class="hero-btn-secondary">Retour</a>
+                        {% if canManage %}
+                            <a href="{{ path('recrutement_edit', {id: recrutement.id}) }}" class="hero-btn-secondary">Modifier</a>
+                            <form action="{{ path('recrutement_delete', {id: recrutement.id}) }}" method="post" style="display:inline" onsubmit="return confirm('Supprimer ?')">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete'~recrutement.id) }}">
+                                <button class="hero-btn-secondary" style="background:rgba(220,53,69,0.1);border-color:rgba(255,107,129,0.2);color:#ff6b81;">Supprimer</button>
+                            </form>
+                        {% endif %}
                     </div>
                 </div>
             </div>
 
-            <div class="col-lg-4">
-                <div class="detail-card">
-                    <h3 class="detail-title">Candidatures reçues</h3>
-                    {% for c in recrutement.candidatures %}
-                        <div class="cand-mini-card">
-                            <div class="cand-mini-avatar">{{ c.user.prenom|slice(0,1)|upper }}{{ c.user.nom|slice(0,1)|upper }}</div>
-                            <div class="cand-mini-info">
-                                <div class="cand-mini-name">{{ c.user.prenom }} {{ c.user.nom }}</div>
-                                <span class="cand-mini-badge cand-{{ c.status }}">{{ c.status }}</span>
-                            </div>
-                        </div>
-                    {% else %}
-                        <p class="detail-text">Aucune candidature pour le moment.</p>
-                    {% endfor %}
-                </div>
-            </div>
         </div>
 
     </div>

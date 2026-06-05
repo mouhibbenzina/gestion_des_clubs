@@ -6,7 +6,10 @@
 <div class="admin-page py-4">
   <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-4">
-      <h1 class="text-white fw-bold m-0">⚙ Administration</h1>
+      <div>
+        <a href="{{ path('app_home') }}" class="btn-sm-add" style="background:#7b2ff7; text-decoration:none; margin-right:12px;">← Accueil</a>
+        <h1 class="text-white fw-bold m-0 d-inline">⚙ Administration</h1>
+      </div>
       <span class="text-light opacity-75">{{ app.user.prenom }} {{ app.user.nom }}</span>
     </div>
 
@@ -19,49 +22,180 @@
       {% endfor %}
     {% endfor %}
 
-    <div class="row g-4 mb-5">
-      <div class="col-md-3">
-        <div class="stat-card" style="border-color: #7b2ff7;">
-          <div class="stat-num" style="color:#a78bfa;">{{ admins|length }}</div>
-          <div class="stat-lbl">Administrateurs</div>
+    <div class="section-card mb-4">
+      <h3 class="text-white fw-bold mb-3" style="border-left:4px solid #38bdf8; padding-left:14px;">
+        Aperçu de la plateforme
+      </h3>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <div class="mini-stat">
+            <div class="mini-num">{{ totalUsers }}</div>
+            <div class="mini-lbl">👤 Utilisateurs</div>
+          </div>
         </div>
-      </div>
-      <div class="col-md-3">
-        <div class="stat-card" style="border-color: #f107a3;">
-          <div class="stat-num" style="color:#f472b6;">{{ presidents|length }}</div>
-          <div class="stat-lbl">Présidents</div>
+        <div class="col-md-3">
+          <div class="mini-stat">
+            <div class="mini-num">{{ activeClubs|length }}</div>
+            <div class="mini-lbl">🏛️ Clubs actifs</div>
+          </div>
         </div>
-      </div>
-      <div class="col-md-3">
-        <div class="stat-card" style="border-color: #c9a84c;">
-          <div class="stat-num" style="color:#fbbf24;">{{ responsables|length }}</div>
-          <div class="stat-lbl">Responsables</div>
+        <div class="col-md-3">
+          <div class="mini-stat">
+            <div class="mini-num">{{ totalEvents }}</div>
+            <div class="mini-lbl">📅 Événements</div>
+          </div>
         </div>
-      </div>
-      <div class="col-md-3">
-        <div class="stat-card" style="border-color: #0ea5e9;">
-          <div class="stat-num" style="color:#38bdf8;">{{ etudiants|length }}</div>
-          <div class="stat-lbl">Étudiants</div>
+        <div class="col-md-3">
+          <div class="mini-stat">
+            <div class="mini-num">{{ totalParticipations }}</div>
+            <div class="mini-lbl">📋 Participations</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="mini-stat">
+            <div class="mini-num">{{ totalReclamations }}</div>
+            <div class="mini-lbl">📬 Réclamations</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="mini-stat">
+            <div class="mini-num">{{ totalFeedbacks }}</div>
+            <div class="mini-lbl">⭐ Avis</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="mini-stat">
+            <div class="mini-num">{{ openRecrutements }}</div>
+            <div class="mini-lbl">🔓 Recrutements ouverts</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="mini-stat">
+            <div class="mini-num">{{ pendingCandidatures }}</div>
+            <div class="mini-lbl">⏳ Candidatures en attente</div>
+          </div>
         </div>
       </div>
     </div>
 
-    {% set sections = {
-      'admin':       { label: 'Administrateurs', users: admins,       color: '#7b2ff7', role: 'admin' },
-      'president':   { label: 'Présidents',      users: presidents,   color: '#f107a3', role: 'president' },
-      'responsable': { label: 'Responsables',    users: responsables, color: '#c9a84c', role: 'responsable' },
-      'etudiant':    { label: 'Étudiants',       users: etudiants,    color: '#0ea5e9', role: 'etudiant' }
+    <div class="section-card mb-4">
+      <h3 class="text-white fw-bold mb-3" style="border-left:4px solid #f59e0b; padding-left:14px;">
+        Répartition détaillée
+      </h3>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="sub-card">
+            <h4 class="sub-title">Clubs</h4>
+            <div class="sub-row"><span>Total</span><span class="fw-bold">{{ totalClubs }}</span></div>
+            <div class="sub-row"><span>Actifs</span><span style="color:#4ade80;">{{ activeClubs|length }}</span></div>
+            <div class="sub-row"><span>En attente</span><span style="color:#fbbf24;">{{ pendingClubs|length }}</span></div>
+            <div class="sub-row"><span>Rejetés</span><span style="color:#f87171;">{{ rejectedClubs|length }}</span></div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="sub-card">
+            <h4 class="sub-title">Événements</h4>
+            <div class="sub-row"><span>Total</span><span class="fw-bold">{{ totalEvents }}</span></div>
+            <div class="sub-row"><span>À venir</span><span style="color:#38bdf8;">{{ upcomingEvents }}</span></div>
+            <div class="sub-row"><span>En cours</span><span style="color:#4ade80;">{{ ongoingEvents }}</span></div>
+            <div class="sub-row"><span>Passés</span><span style="color:rgba(255,255,255,0.4);">{{ pastEvents }}</span></div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="sub-card">
+            <h4 class="sub-title">Candidatures</h4>
+            <div class="sub-row"><span>En attente</span><span style="color:#fbbf24;">{{ pendingCandidatures }}</span></div>
+            <div class="sub-row"><span>Acceptées</span><span style="color:#4ade80;">{{ acceptedCandidatures }}</span></div>
+            <div class="sub-row"><span>Rejetées</span><span style="color:#f87171;">{{ rejectedCandidatures }}</span></div>
+            <div class="sub-row"><span>Recrutements ouverts</span><span style="color:#38bdf8;">{{ openRecrutements }}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if pendingClubs|length > 0 or pendingEvents|length > 0 %}
+    <div class="section-card mb-4">
+      <h3 class="text-white fw-bold mb-3" style="border-left:4px solid #f59e0b; padding-left:14px;">
+        Propositions en attente
+      </h3>
+      <div class="row g-3">
+        {% if pendingClubs|length > 0 %}
+        <div class="col-md-6">
+          <div class="pending-card">
+            <h4 class="pending-title">Clubs ({{ pendingClubs|length }})</h4>
+            {% for club in pendingClubs %}
+            <div class="pending-item">
+              <div>
+                <div class="pending-name">{{ club.name }}</div>
+                <div class="pending-meta">{{ club.domain }} — proposé par {{ club.proposedBy.prenom }} {{ club.proposedBy.nom }}</div>
+              </div>
+              <div class="d-flex gap-1">
+                <form action="{{ path('app_club_review', {id: club.id}) }}" method="post" style="display:inline">
+                  <input type="hidden" name="_token" value="{{ csrf_token('club-review' ~ club.id) }}">
+                  <input type="hidden" name="action" value="approve">
+                  <button class="pending-btn approve">Approuver</button>
+                </form>
+                <form action="{{ path('app_club_review', {id: club.id}) }}" method="post" style="display:inline">
+                  <input type="hidden" name="_token" value="{{ csrf_token('club-review' ~ club.id) }}">
+                  <input type="hidden" name="action" value="reject">
+                  <button class="pending-btn reject">Rejeter</button>
+                </form>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% if pendingEvents|length > 0 %}
+        <div class="col-md-6">
+          <div class="pending-card">
+            <h4 class="pending-title">Événements ({{ pendingEvents|length }})</h4>
+            {% for event in pendingEvents %}
+            <div class="pending-item">
+              <div>
+                <div class="pending-name">{{ event.nomEvenement }}</div>
+                <div class="pending-meta">{{ event.lieu }} — {{ event.dateDebut|date('d/m/Y') }}</div>
+              </div>
+              <div class="d-flex gap-1">
+                <form action="{{ path('app_evenement_review', {id: event.id}) }}" method="post" style="display:inline">
+                  <input type="hidden" name="_token" value="{{ csrf_token('event-review' ~ event.id) }}">
+                  <input type="hidden" name="action" value="approve">
+                  <button class="pending-btn approve">Approuver</button>
+                </form>
+                <form action="{{ path('app_evenement_review', {id: event.id}) }}" method="post" style="display:inline">
+                  <input type="hidden" name="_token" value="{{ csrf_token('event-review' ~ event.id) }}">
+                  <input type="hidden" name="action" value="reject">
+                  <button class="pending-btn reject">Rejeter</button>
+                </form>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% set roleMap = {
+      'admin':       { label: 'Administrateurs', users: admins,       color: '#7b2ff7', role: 'admin',       roleDb: 'ROLE_ADMIN' },
+      'president':   { label: 'Présidents',      users: presidents,   color: '#f107a3', role: 'president',   roleDb: 'ROLE_PRESIDENT' },
+      'responsable': { label: 'Responsables',    users: responsables, color: '#c9a84c', role: 'responsable', roleDb: 'ROLE_RESPONSABLE' },
+      'etudiant':    { label: 'Étudiants',       users: etudiants,    color: '#0ea5e9', role: 'etudiant',    roleDb: 'ROLE_USER' }
     } %}
 
-    {% for key, sec in sections %}
+    {% for key, sec in roleMap %}
+      {% set existingIds = sec.users|map(u => u.id) %}
+      {% set candidates = allUsers|filter(u => u.id not in existingIds) %}
+
       <div class="section-card mb-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h3 class="text-white fw-bold m-0" style="border-left:4px solid {{ sec.color }}; padding-left:14px;">
             {{ sec.label }}
           </h3>
-          <a href="{{ path('admin_user_new', {role: sec.role}) }}" class="btn-sm-add" style="background:{{ sec.color }};">
+          <button type="button" class="btn-sm-add" style="background:{{ sec.color }};border:none;cursor:pointer;" data-bs-toggle="modal" data-bs-target="#assignModal{{ key|capitalize }}">
             + Ajouter
-          </a>
+          </button>
         </div>
         <div class="table-responsive">
           <table class="table table-dark table-borderless align-middle mb-0">
@@ -88,6 +222,39 @@
               {% endfor %}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <div class="modal fade" id="assignModal{{ key|capitalize }}" tabindex="-1">
+        <div class="modal-dialog modal-dialog-scrollable">
+          <div class="modal-content" style="background:#1a1a2e;border:1px solid rgba(255,255,255,0.08);border-radius:16px;">
+            <div class="modal-header border-0 pb-0">
+              <h5 class="modal-title text-white fw-bold">Ajouter — {{ sec.label }}</h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              {% if candidates|length > 0 %}
+                <div class="list-group list-group-flush">
+                  {% for u in candidates %}
+                    <form method="post" action="{{ path('admin_user_assign_role') }}" class="list-group-item" style="background:transparent;border-color:rgba(255,255,255,0.05);padding:10px 0;">
+                      <input type="hidden" name="_token" value="{{ csrf_token('assign-role') }}">
+                      <input type="hidden" name="user_id" value="{{ u.id }}">
+                      <input type="hidden" name="role" value="{{ sec.role }}">
+                      <button type="submit" class="d-flex align-items-center gap-3 w-100" style="background:none;border:none;color:white;cursor:pointer;padding:4px 0;text-align:left;">
+                        <div class="user-avatar-sm">{{ u.prenom|slice(0,1)|upper }}{{ u.nom|slice(0,1)|upper }}</div>
+                        <div>
+                          <div class="fw-semibold" style="font-size:0.9rem;">{{ u.prenom }} {{ u.nom }}</div>
+                          <div style="font-size:0.75rem;color:rgba(255,255,255,0.45);">{{ u.email }}</div>
+                        </div>
+                      </button>
+                    </form>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="text-center text-light opacity-50 my-4">Tous les utilisateurs ont déjà ce rôle.</p>
+              {% endif %}
+            </div>
+          </div>
         </div>
       </div>
     {% endfor %}
@@ -126,7 +293,51 @@
     cursor:pointer; font-size:13px; transition:0.2s;
   }
   .btn-del:hover { background:rgba(239,68,68,0.3); }
+  .user-avatar-sm {
+    width:32px; height:32px; border-radius:50%;
+    background:linear-gradient(135deg, #e85c00, #b81c05);
+    display:flex; align-items:center; justify-content:center;
+    color:white; font-weight:700; font-size:0.7rem;
+    flex-shrink:0;
+  }
   .table-dark { --bs-table-bg:transparent; --bs-table-color:white; }
   .table > :not(caption) > * > * { border-bottom:1px solid rgba(255,255,255,0.05); padding:12px 8px; }
+  .modal-content .list-group-item button:hover { opacity:0.8; }
+  .modal-content .list-group-item + .list-group-item { border-top:1px solid rgba(255,255,255,0.05) !important; }
+  .pending-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .pending-title { font-size:0.85rem; font-weight:700; color:#fbbf24; text-transform:uppercase; letter-spacing:1px; margin-bottom:16px; }
+  .pending-item {
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+    padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.04);
+  }
+  .pending-item:last-child { border-bottom:none; }
+  .pending-name { font-size:0.9rem; font-weight:600; color:white; }
+  .pending-meta { font-size:0.75rem; color:rgba(255,255,255,0.4); margin-top:2px; }
+  .pending-btn {
+    padding:5px 12px; border-radius:8px; border:none;
+    font-size:0.7rem; font-weight:600; cursor:pointer; transition:0.2s;
+  }
+  .pending-btn.approve { background:rgba(34,197,94,0.12); color:#4ade80; border:1px solid rgba(74,222,128,0.25); }
+  .pending-btn.approve:hover { background:rgba(34,197,94,0.25); }
+  .pending-btn.reject { background:rgba(239,68,68,0.12); color:#fca5a5; border:1px solid rgba(239,68,68,0.2); }
+  .pending-btn.reject:hover { background:rgba(239,68,68,0.25); }
+  .mini-stat {
+    background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);
+    border-radius:14px; padding:18px 16px; text-align:center;
+  }
+  .mini-num { font-size:1.6rem; font-weight:800; color:white; line-height:1; }
+  .mini-lbl { font-size:0.72rem; color:rgba(255,255,255,0.45); margin-top:4px; letter-spacing:0.3px; }
+  .sub-card {
+    background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);
+    border-radius:14px; padding:20px;
+  }
+  .sub-title { font-size:0.8rem; font-weight:700; color:rgba(255,255,255,0.5); text-transform:uppercase; letter-spacing:1px; margin-bottom:14px; }
+  .sub-row { display:flex; justify-content:space-between; padding:6px 0; font-size:0.85rem; color:rgba(255,255,255,0.7); border-bottom:1px solid rgba(255,255,255,0.04); }
+  .sub-row:last-child { border-bottom:none; }
 </style>
 {% endblock %}

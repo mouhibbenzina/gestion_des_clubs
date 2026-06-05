@@ -8,12 +8,14 @@ use App\Entity\Evenement;
 use App\Entity\Participation;
 use App\Form\EvenementType;
 use App\Repository\EvenementRepository;
+use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
 #[Route('/evenement')]
@@ -74,7 +76,7 @@ final class EvenementController extends AbstractController
     }
 
     #[Route('/new', name: 'app_evenement_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
+    public function new(Request $request, EntityManagerInterface $entityManager, SluggerInterface $slugger, NotificationService $notif): Response
     {
         $user = $this->getUser();
         if (!$user) {
@@ -125,6 +127,7 @@ final class EvenementController extends AbstractController
             $entityManager->persist($evenement);
             $entityManager->flush();
 
+            $notif->createForAdmins('event', 'Nouvel événement proposé : ' . $evenement->getNomEvenement(), $this->generateUrl('app_evenement_pending'));
             $this->addFlash('success', 'Événement proposé. En attente de validation.');
             return $this->redirectToRoute('app_evenement_index', [], Response::HTTP_SEE_OTHER);
         }
@@ -156,6 +159,7 @@ final class EvenementController extends AbstractController
     }
 
     #[Route('/admin/evenements/pending', name: 'app_evenement_pending')]
+    #[IsGranted('ROLE_ADMIN')]
     public function pending(EvenementRepository $repo): Response
     {
         return $this->render('evenement/pending.html.twig', [
@@ -164,20 +168,28 @@ final class EvenementController extends AbstractController
     }
 
     #[Route('/admin/evenements/{id}/review', name: 'app_evenement_review', methods: ['POST'])]
-    public function review(Evenement $evenement, Request $request, EntityManagerInterface $em): Response
+    #[IsGranted('ROLE_ADMIN')]
+    public function review(Evenement $evenement, Request $request, EntityManagerInterface $em, NotificationService $notif): Response
     {
+        if (!$this->isCsrfTokenValid('event-review'.$evenement->getId(), $request->request->get('_token'))) {
+            $this->addFlash('error', 'Token CSRF invalide.');
+            return $this->redirectToRoute('admin_dashboard');
+        }
+
         $action = $request->request->get('action');
 
         if ($action === 'approve') {
             $evenement->setStatus('active');
+            $notif->create($evenement->getClub()->getProposedBy(), 'review', 'Votre événement "' . $evenement->getNomEvenement() . '" a été approuvé !', $this->generateUrl('app_evenement_show', ['id' => $evenement->getId()]));
             $this->addFlash('success', 'Événement approuvé.');
         } elseif ($action === 'reject') {
             $evenement->setStatus('rejected');
+            $notif->create($evenement->getClub()->getProposedBy(), 'review', 'Votre événement "' . $evenement->getNomEvenement() . '" a été rejeté.', null);
             $this->addFlash('warning', 'Événement rejeté.');
         }
 
         $em->flush();
-        return $this->redirectToRoute('app_evenement_pending');
+        return $this->redirectToRoute('admin_dashboard');
     }
 
     #[Route('/{id}', name: 'app_evenement_show', methods: ['GET'])]
@@ -276,7 +288,10 @@ final class EvenementController extends AbstractController
             'club' => $club,
             'role' => 'President',
         ]);
-        return $member !== null;
+        if ($member !== null) {
+            return true;
+        }
+        return $club->getProposedBy() === $user && $club->getStatus() === 'active';
     }
 
     private function getAccessibleClubs($user, EntityManagerInterface $em): array
@@ -290,6 +305,12 @@ final class EvenementController extends AbstractController
             'role' => 'President',
         ]);
 
-        return array_map(fn($m) => $m->getClub(), $memberships);
+        $clubs = array_map(fn($m) => $m->getClub(), $memberships);
+
+        if ($this->isGranted('ROLE_PRESIDENT')) {
+            $clubs = array_merge($clubs, $user->getClubs()->toArray());
+        }
+
+        return array_unique($clubs, SORT_REGULAR);
     }
 }

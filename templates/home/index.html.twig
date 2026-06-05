@@ -143,6 +143,36 @@
     </div>
   </section>
 
+  <!-- CHARTS -->
+  <section class="section" style="padding-top:0">
+    <div class="charts-row">
+      <div class="chart-col">
+        <h3 class="chart-section-title" style="border-left:4px solid #fbbf24;">
+          Événements recommandés
+        </h3>
+        {% if topRatedEvents|length > 0 %}
+          <div class="home-chart-wrap" style="height:{{ 40 + topRatedEvents|length * 32 }}px;">
+            <canvas id="chartTopEvents"></canvas>
+          </div>
+        {% else %}
+          <p class="text-light opacity-50 text-center my-4">Aucun avis avec note pour le moment.</p>
+        {% endif %}
+      </div>
+      <div class="chart-col">
+        <h3 class="chart-section-title" style="border-left:4px solid #4ade80;">
+          Clubs les plus actifs
+        </h3>
+        {% if mostActiveClubs|length > 0 %}
+          <div class="home-chart-wrap" style="height:{{ 40 + mostActiveClubs|length * 32 }}px;">
+            <canvas id="chartActiveClubs"></canvas>
+          </div>
+        {% else %}
+          <p class="text-light opacity-50 text-center my-4">Aucun événement organisé pour le moment.</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
   <!-- FEATURES -->
   <section class="features">
     <div class="sec-header" style="margin-bottom:0">
@@ -490,6 +520,71 @@ body { min-height: 100vh; }
   .cta { padding: 40px 20px; }
 }
 
+</style>
+
+<script type="module">
+import { Chart, registerables } from 'chart.js';
+Chart.register(...registerables);
+
+const makeBarChart = (id, labels, data, color, label) => {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: label ?? '',
+        data,
+        backgroundColor: color + '66',
+        borderColor: color,
+        borderWidth: 2,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => `${ctx.parsed.x} ${label ?? ''}` } }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: { color: 'rgba(255,200,170,0.4)', font: { size: 9 }, stepSize: 1 },
+          grid: { color: 'rgba(255,255,255,0.04)' }
+        },
+        y: {
+          ticks: { color: 'rgba(255,200,170,0.6)', font: { size: 9 } },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+};
+
+{% if topRatedEvents|length > 0 %}
+makeBarChart('chartTopEvents',
+  {{ topRatedEvents|map(e => e.nomEvenement)|json_encode|raw }},
+  {{ topRatedEvents|map(e => e.avgRating|round(1))|json_encode|raw }},
+  '#fbbf24', '/5');
+{% endif %}
+{% if mostActiveClubs|length > 0 %}
+makeBarChart('chartActiveClubs',
+  {{ mostActiveClubs|map(c => c.name)|json_encode|raw }},
+  {{ mostActiveClubs|map(c => c.eventCount)|json_encode|raw }},
+  '#4ade80', 'événements');
+{% endif %}
+</script>
+
+<style>
+.charts-row { display:flex; gap:24px; }
+.chart-col { flex:1; min-width:0; }
+.chart-section-title { font-size:1.1rem; font-weight:700; color:white; padding-left:14px; margin-bottom:16px; }
+.home-chart-wrap { position:relative; }
+@media (max-width:768px) { .charts-row { flex-direction:column; } }
 </style>
 
 <script>

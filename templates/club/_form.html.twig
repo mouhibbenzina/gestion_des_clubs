@@ -32,11 +32,7 @@
         {{ form_errors(form.description) }}
     </div>
 
-    <div class="field-group field-group--full">
-        {{ form_label(form.status) }}
-        {{ form_widget(form.status) }}
-        {{ form_errors(form.status) }}
-    </div>
+
 
 <div class="field-group">
     <label>Proposé par</label>
@@ -124,12 +120,12 @@
 .fields-grid input:focus,
 .fields-grid textarea:focus,
 .fields-grid select:focus {
-    border-color: #a855f7;
-    background: rgba(168,85,247,0.1);
+    border-color: #e85c00;
+    background: rgba(232,92,0,0.1);
 }
 
 .fields-grid select option {
-    background: #240046;
+    background: #2d0520;
     color: white;
 }
 
@@ -156,7 +152,7 @@
     height: 18px;
     padding: 0;
     cursor: pointer;
-    accent-color: #a855f7;
+    accent-color: #e85c00;
 }
 
 .fields-grid .invalid-feedback,
@@ -173,7 +169,7 @@
     font-size: 0.95rem;
     font-weight: 700;
     color: white;
-    background: linear-gradient(135deg, #7b2ff7, #f107a3);
+    background: linear-gradient(135deg, #e85c00, #b81c05);
     cursor: pointer;
     transition: opacity 0.2s, transform 0.2s;
     letter-spacing: 0.5px;

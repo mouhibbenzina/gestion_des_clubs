@@ -29,14 +29,6 @@
                         Participez, apprenez et vivez des moments inoubliables.
                     </p>
                     <div class="mt-3 d-flex gap-3 flex-wrap">
-                        <a href="{{ path('app_evenement_new') }}" class="hero-btn-primary">
-                            + Proposer un événement
-                        </a>
-                        {% if is_granted('ROLE_ADMIN') %}
-                            <a href="{{ path('app_evenement_pending') }}" class="hero-btn-secondary">
-                                ⏳ En attente
-                            </a>
-                        {% endif %}
                     </div>
                 </div>
                 <div class="col-lg-4">

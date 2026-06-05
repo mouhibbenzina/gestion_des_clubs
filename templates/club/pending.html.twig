@@ -58,10 +58,12 @@
 
                 <div class="d-flex gap-2 flex-shrink-0">
                     <form method="POST" action="{{ path('app_club_review', {'id': club.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('club-review' ~ club.id) }}">
                         <input type="hidden" name="action" value="approve">
                         <button type="submit" class="review-btn approve-btn">✓ Approuver</button>
                     </form>
                     <form method="POST" action="{{ path('app_club_review', {'id': club.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('club-review' ~ club.id) }}">
                         <input type="hidden" name="action" value="reject">
                         <button type="submit" class="review-btn reject-btn">✗ Rejeter</button>
                     </form>

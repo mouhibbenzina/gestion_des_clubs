@@ -33,7 +33,6 @@ class ClubType extends AbstractType
                 ],
             ])
             ->add('website')
-            ->add('status')
             ->add('code', TextType::class, [
                 'label' => 'Code d\'accès du club',
                  'required' => false,

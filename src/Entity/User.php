@@ -75,6 +75,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Reclamation::class, mappedBy: 'user')]
     private Collection $reclamations;
 
+    /**
+     * @var Collection<int, Notification>
+     */
+    #[ORM\OneToMany(targetEntity: Notification::class, mappedBy: 'user', orphanRemoval: true)]
+    private Collection $notifications;
+
     public function __construct()
     {
         $this->candidatures = new ArrayCollection();
@@ -83,6 +89,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->feedbacks = new ArrayCollection();
         $this->participations = new ArrayCollection();
         $this->reclamations = new ArrayCollection();
+        $this->notifications = new ArrayCollection();
     }
 
     public function getId(): ?int { return $this->id; }
@@ -231,8 +238,41 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function eraseCredentials(): void {}
 
+    public function getGravatarUrl(int $size = 80): string
+    {
+        $email = md5(strtolower(trim($this->getEmail())));
+        return "https://www.gravatar.com/avatar/{$email}?s={$size}&d=identicon";
+    }
+
+    public function getNotifications(): Collection { return $this->notifications; }
+    public function addNotification(Notification $notification): static
+    {
+        if (!$this->notifications->contains($notification)) {
+            $this->notifications->add($notification);
+            $notification->setUser($this);
+        }
+        return $this;
+    }
+    public function removeNotification(Notification $notification): static
+    {
+        if ($this->notifications->removeElement($notification)) {
+            if ($notification->getUser() === $this) {
+                $notification->setUser(null);
+            }
+        }
+        return $this;
+    }
+
     public function isAdmin(): bool       { return in_array('ROLE_ADMIN', $this->roles); }
     public function isPresident(): bool   { return in_array('ROLE_PRESIDENT', $this->roles); }
     public function isResponsable(): bool { return in_array('ROLE_RESPONSABLE', $this->roles); }
     public function isEtudiant(): bool    { return !$this->isAdmin() && !$this->isPresident() && !$this->isResponsable(); }
+
+    public function getRoleLabel(): string
+    {
+        if ($this->isAdmin()) return 'Admin';
+        if ($this->isPresident()) return 'Président';
+        if ($this->isResponsable()) return 'Responsable';
+        return 'Étudiant';
+    }
 }

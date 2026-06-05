@@ -61,7 +61,7 @@
                             </td>
                             <td class="text-muted">{{ p.registeredAt ? p.registeredAt|date('d/m/Y') : '—' }}</td>
                             <td>
-                                <span class="pc-status {{ p.presenceStatus }}">
+                                <span class="pc-status {{ p.presenceStatus ?: 'inscrit' }}">
                                     {{ p.presenceStatus == 'present' ? 'Présent' : p.presenceStatus == 'absent' ? 'Absent' : 'Inscrit' }}
                                 </span>
                             </td>

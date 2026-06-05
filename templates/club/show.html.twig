@@ -66,8 +66,7 @@
 
                 <!-- ACTION BUTTONS -->
                 <div class="d-flex gap-2 mt-4 justify-content-end flex-wrap">
-    {% set isPresident = app.user and club.clubMembers|filter(m => m.user == app.user and m.role == 'President')|length > 0 %}
-    {% if is_granted('ROLE_ADMIN') or isPresident %}
+    {% if is_granted('ROLE_ADMIN') %}
         <a href="{{ path('app_club_edit', {'id': club.id}) }}" class="action-btn edit-btn">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor" stroke-width="2"
@@ -78,8 +77,6 @@
             Modifier
         </a>
         {{ include('club/_delete_form.html.twig') }}
-    {% endif %}
-    {% if is_granted('ROLE_ADMIN') or isPresident %}
         <a href="{{ path('app_club_manage', {'id': club.id}) }}" class="action-btn manage-btn">
             ⚙️ Gérer
         </a>

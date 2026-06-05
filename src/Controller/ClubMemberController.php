@@ -6,6 +6,7 @@ use App\Entity\ClubMember;
 use App\Entity\User;
 use App\Repository\ClubMemberRepository;
 use App\Repository\ClubRepository;
+use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,7 +21,8 @@ class ClubMemberController extends AbstractController
         ClubRepository $clubRepo,
         ClubMemberRepository $memberRepo,
         EntityManagerInterface $em,
-        Request $request
+        Request $request,
+        NotificationService $notif
     ): Response {
         
         $user = $this->getUser();
@@ -74,6 +76,7 @@ class ClubMemberController extends AbstractController
             $em->persist($member);
             $em->flush();
 
+            $notif->create($club->getProposedBy(), 'member', $user->getPrenom() . ' ' . $user->getNom() . ' a rejoint le club "' . $club->getName() . '"', $this->generateUrl('app_club_show', ['id' => $club->getId()]));
             $this->addFlash('success', 'Bienvenue dans le club ' . $club->getName() . ' !');
             return $this->redirectToRoute('app_club_index');
         }

@@ -98,8 +98,23 @@ final class ParticipationController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_participation_show', methods: ['GET'])]
-    public function show(Participation $participation): Response
+    public function show(Participation $participation, EntityManagerInterface $entityManager): Response
     {
+        $user = $this->getUser();
+        if (!$user || ($participation->getUser() !== $user && !$this->isGranted('ROLE_ADMIN'))) {
+            $evenement = $participation->getEvenement();
+            $club = $evenement?->getClub();
+            $isPresident = $club && $entityManager->getRepository(ClubMember::class)->findOneBy([
+                'user' => $user,
+                'club' => $club,
+                'role' => 'President',
+            ]);
+            if (!$isPresident && !($club && $user === $club->getProposedBy())) {
+                $this->addFlash('error', 'Accès refusé.');
+                return $this->redirectToRoute('app_evenement_index');
+            }
+        }
+
         return $this->render('participation/show.html.twig', [
             'participation' => $participation,
         ]);
@@ -126,6 +141,25 @@ final class ParticipationController extends AbstractController
     #[Route('/{id}', name: 'app_participation_delete', methods: ['POST'])]
     public function delete(Request $request, Participation $participation, EntityManagerInterface $entityManager): Response
     {
+        $user = $this->getUser();
+        if (!$user) {
+            $this->addFlash('error', 'Accès refusé.');
+            return $this->redirectToRoute('app_participation_index');
+        }
+
+        $isOwner = $participation->getUser() === $user;
+        $club = $participation->getEvenement()?->getClub();
+        $isClubPresident = $club && ($entityManager->getRepository(ClubMember::class)->findOneBy([
+            'user' => $user,
+            'club' => $club,
+            'role' => 'President',
+        ]) || $user === $club->getProposedBy());
+
+        if (!$isOwner && !$this->isGranted('ROLE_ADMIN') && !$isClubPresident) {
+            $this->addFlash('error', 'Accès refusé.');
+            return $this->redirectToRoute('app_participation_index');
+        }
+
         if ($this->isCsrfTokenValid('delete'.$participation->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($participation);
             $entityManager->flush();
@@ -139,11 +173,12 @@ final class ParticipationController extends AbstractController
     {
         $evenement = $participation->getEvenement();
         $user = $this->getUser();
-        $isPresident = $user && $evenement->getClub() && $entityManager->getRepository(ClubMember::class)->findOneBy([
+        $club = $evenement?->getClub();
+        $isPresident = $user && $club && ($entityManager->getRepository(ClubMember::class)->findOneBy([
             'user' => $user,
-            'club' => $evenement->getClub(),
+            'club' => $club,
             'role' => 'President',
-        ]);
+        ]) || $user === $club->getProposedBy());
         if (!$user || (!$this->isGranted('ROLE_ADMIN') && !$isPresident)) {
             $this->addFlash('error', 'Accès refusé.');
             return $this->redirectToRoute('app_evenement_show', ['id' => $evenement->getId()]);

@@ -1,0 +1,110 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes notifications — ISET Clubs{% endblock %}
+
+{% block body %}
+{% include 'navbar/navbar.html.twig' %}
+
+<div class="notif-page py-4">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1 class="text-white fw-bold m-0">Notifications</h1>
+      {% if notifications|length > 0 %}
+        <form method="post" action="{{ path('notification_read_all') }}" style="display:inline">
+          <button class="btn-mark-read">Tout marquer comme lu</button>
+        </form>
+      {% endif %}
+    </div>
+
+    {% for label, messages in app.flashes %}
+      {% for msg in messages %}
+        <div class="alert alert-{{ label == 'error' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endfor %}
+
+    {% if notifications|length > 0 %}
+      <div class="notif-list">
+        {% for notif in notifications %}
+          <div class="notif-item {{ notif.isRead ? 'read' : 'unread' }}">
+            <div class="notif-icon">
+              {% if notif.type == 'club' %}
+                🏛
+              {% elseif notif.type == 'event' %}
+                📅
+              {% elseif notif.type == 'participation' %}
+                📋
+              {% elseif notif.type == 'candidature' %}
+                📄
+              {% elseif notif.type == 'member' %}
+                👤
+              {% elseif notif.type == 'review' %}
+                ✅
+              {% else %}
+                🔔
+              {% endif %}
+            </div>
+            <div class="notif-body">
+              <p class="notif-msg">{{ notif.message }}</p>
+              <span class="notif-time">{{ notif.createdAt|date('d M Y à H:i') }}</span>
+            </div>
+            <div class="notif-action">
+              {% if not notif.isRead %}
+                <form method="post" action="{{ path('notification_read', {id: notif.id}) }}" style="display:inline">
+                  <button class="notif-mark-btn" title="Marquer comme lu">✓</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center py-5">
+        <p class="text-light opacity-50" style="font-size:1.1rem;">Aucune notification pour le moment.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  body { background:#0b0b1e; min-height:100vh; }
+  .notif-page { min-height:100vh; }
+  .btn-mark-read {
+    background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.2);
+    color:#38bdf8; padding:8px 18px; border-radius:50px;
+    font-size:0.8rem; font-weight:600; cursor:pointer; transition:0.2s;
+  }
+  .btn-mark-read:hover { background:rgba(56,189,248,0.2); }
+  .notif-list { display:flex; flex-direction:column; gap:8px; }
+  .notif-item {
+    display:flex; align-items:center; gap:14px;
+    padding:14px 18px; border-radius:14px;
+    border:1px solid rgba(255,255,255,0.06);
+    transition:0.2s;
+  }
+  .notif-item.unread {
+    background:rgba(255,255,255,0.05);
+    border-left:3px solid #fbbf24;
+  }
+  .notif-item.read {
+    background:rgba(255,255,255,0.02);
+    border-left:3px solid transparent;
+  }
+  .notif-item:hover { background:rgba(255,255,255,0.06); }
+  .notif-icon { font-size:1.4rem; flex-shrink:0; }
+  .notif-body { flex:1; min-width:0; }
+  .notif-msg { margin:0; color:white; font-size:0.9rem; }
+  .notif-time { font-size:0.75rem; color:rgba(255,255,255,0.35); }
+  .notif-action { flex-shrink:0; }
+  .notif-mark-btn {
+    width:30px; height:30px; border-radius:50%;
+    background:rgba(251,191,36,0.12);
+    border:1px solid rgba(251,191,36,0.25);
+    color:#fbbf24; cursor:pointer; font-weight:700; font-size:0.85rem;
+    transition:0.2s;
+  }
+  .notif-mark-btn:hover { background:rgba(251,191,36,0.25); }
+</style>
+{% endblock %}

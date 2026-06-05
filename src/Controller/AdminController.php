@@ -2,8 +2,16 @@
 
 namespace App\Controller;
 
+use App\Entity\Club;
 use App\Entity\User;
+use App\Repository\ClubRepository;
+use App\Repository\EvenementRepository;
 use App\Repository\UserRepository;
+use App\Repository\ParticipationRepository;
+use App\Repository\ReclamationRepository;
+use App\Repository\RecrutementRepository;
+use App\Repository\FeedbackRepository;
+use App\Repository\CandidatureRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,13 +23,47 @@ use Symfony\Component\Routing\Attribute\Route;
 class AdminController extends AbstractController
 {
     #[Route('/dashboard', name: 'dashboard')]
-    public function dashboard(UserRepository $repo): Response
-    {
+    public function dashboard(
+        UserRepository $userRepo,
+        ClubRepository $clubRepo,
+        EvenementRepository $eventRepo,
+        ParticipationRepository $participationRepo,
+        ReclamationRepository $reclamationRepo,
+        RecrutementRepository $recrutementRepo,
+        FeedbackRepository $feedbackRepo,
+        CandidatureRepository $candidatureRepo,
+    ): Response {
+        $activeClubs   = $clubRepo->findBy(['status' => 'active']);
+        $pendingClubs  = $clubRepo->findBy(['status' => 'pending']);
+        $rejectedClubs = $clubRepo->findBy(['status' => 'rejected']);
+
         return $this->render('admin/dashboard.html.twig', [
-            'etudiants'   => $repo->findByRole('ROLE_USER'),
-            'presidents'  => $repo->findByRole('ROLE_PRESIDENT'),
-            'responsables'=> $repo->findByRole('ROLE_RESPONSABLE'),
-            'admins'      => $repo->findByRole('ROLE_ADMIN'),
+            'etudiants'           => $userRepo->findByRole('ROLE_USER'),
+            'presidents'          => $userRepo->findByRole('ROLE_PRESIDENT'),
+            'responsables'        => $userRepo->findByRole('ROLE_RESPONSABLE'),
+            'admins'              => $userRepo->findByRole('ROLE_ADMIN'),
+            'allUsers'            => $userRepo->findAll(),
+            'pendingClubs'        => $pendingClubs,
+            'pendingEvents'       => $eventRepo->findBy(['status' => 'pending']),
+            'totalUsers'          => $userRepo->count([]),
+            'activeClubs'         => $activeClubs,
+            'rejectedClubs'       => $rejectedClubs,
+            'totalClubs'          => $clubRepo->count([]),
+            'totalEvents'         => $eventRepo->countAll(),
+            'upcomingEvents'      => $eventRepo->countUpcoming(),
+            'ongoingEvents'       => $eventRepo->countOngoing(),
+            'pastEvents'          => $eventRepo->countPast(),
+            'totalParticipations' => $participationRepo->count([]),
+            'totalReclamations'   => $reclamationRepo->count([]),
+            'pendingReclamations' => $reclamationRepo->count(['status' => 'pending']),
+            'openRecrutements'    => $recrutementRepo->count(['status' => 'open']),
+            'closedRecrutements'  => $recrutementRepo->count(['status' => 'closed']),
+            'totalFeedbacks'      => $feedbackRepo->count([]),
+            'pendingCandidatures' => $candidatureRepo->count(['status' => 'pending']),
+            'acceptedCandidatures' => $candidatureRepo->count(['status' => 'accepted']),
+            'rejectedCandidatures' => $candidatureRepo->count(['status' => 'rejected']),
+            'topRatedEvents'      => $eventRepo->findTopRated(10),
+            'mostActiveClubs'     => $clubRepo->findMostActive(10),
         ]);
     }
 
@@ -58,6 +100,42 @@ class AdminController extends AbstractController
         $em->remove($user);
         $em->flush();
         $this->addFlash('success', 'Utilisateur supprimé.');
+        return $this->redirectToRoute('admin_dashboard');
+    }
+
+    #[Route('/user/assign-role', name: 'user_assign_role', methods: ['POST'])]
+    public function assignRole(Request $request, EntityManagerInterface $em, UserRepository $repo): Response
+    {
+        if (!$this->isCsrfTokenValid('assign-role', $request->request->get('_token'))) {
+            $this->addFlash('error', 'Token CSRF invalide.');
+            return $this->redirectToRoute('admin_dashboard');
+        }
+
+        $userId = $request->request->get('user_id');
+        $roleKey = $request->request->get('role');
+        $user = $repo->find($userId);
+
+        if (!$user || !$roleKey) {
+            $this->addFlash('error', 'Utilisateur ou rôle invalide.');
+            return $this->redirectToRoute('admin_dashboard');
+        }
+
+        $roleMap = [
+            'president'   => 'ROLE_PRESIDENT',
+            'responsable' => 'ROLE_RESPONSABLE',
+            'admin'       => 'ROLE_ADMIN',
+            'etudiant'    => 'ROLE_USER',
+        ];
+
+        if (!isset($roleMap[$roleKey])) {
+            $this->addFlash('error', 'Rôle invalide.');
+            return $this->redirectToRoute('admin_dashboard');
+        }
+
+        $user->setRoles([$roleMap[$roleKey]]);
+        $em->flush();
+
+        $this->addFlash('success', sprintf('%s %s est maintenant %s.', $user->getPrenom(), $user->getNom(), $roleKey));
         return $this->redirectToRoute('admin_dashboard');
     }
 }

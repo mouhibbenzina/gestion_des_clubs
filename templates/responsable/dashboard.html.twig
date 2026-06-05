@@ -6,12 +6,15 @@
 <div class="dash-page py-4">
   <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-4">
-      <h1 class="text-white fw-bold m-0">🔧 Espace Responsable</h1>
+      <div>
+        <a href="{{ path('app_home') }}" class="btn-back-home">← Accueil</a>
+        <h1 class="text-white fw-bold m-0 mt-2">🔧 Espace Responsable</h1>
+      </div>
       <span class="text-light opacity-75">{{ app.user.prenom }} {{ app.user.nom }}</span>
     </div>
 
     <div class="row g-4 mb-4">
-      <div class="col-md-4">
+      <div class="col-md-6">
         <div class="dash-card">
           <div class="card-icon" style="background:rgba(201,168,76,0.15); color:#fbbf24;">📅</div>
           <h4>Événements</h4>
@@ -19,20 +22,12 @@
           <a href="{{ path('app_evenement_index') }}" class="card-link">Gérer les événements →</a>
         </div>
       </div>
-      <div class="col-md-4">
-        <div class="dash-card">
-          <div class="card-icon" style="background:rgba(14,165,233,0.15); color:#38bdf8;">📢</div>
-          <h4>Publications</h4>
-          <p class="card-desc">Annoncer les actualités et les activités du club.</p>
-          <a href="#" class="card-link">Publier →</a>
-        </div>
-      </div>
-      <div class="col-md-4">
+      <div class="col-md-6">
         <div class="dash-card">
           <div class="card-icon" style="background:rgba(34,197,94,0.15); color:#4ade80;">📊</div>
           <h4>Feedback</h4>
           <p class="card-desc">Consulter les retours des membres et participants.</p>
-          <a href="#" class="card-link">Voir les feedbacks →</a>
+          <a href="{{ path('feedback_index') }}" class="card-link">Voir les feedbacks →</a>
         </div>
       </div>
     </div>
@@ -71,5 +66,7 @@
   }
   .welcome-box h3 { color:white; font-weight:700; margin-bottom:8px; }
   .welcome-box p { color:rgba(255,255,255,0.5); margin:0; font-size:0.9rem; }
+  .btn-back-home { color:#a78bfa; text-decoration:none; font-size:0.85rem; font-weight:600; }
+  .btn-back-home:hover { color:white; }
 </style>
 {% endblock %}

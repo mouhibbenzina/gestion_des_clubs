@@ -1,0 +1,22 @@
+<li>
+  <a class="dropdown-item d-flex align-items-center gap-2" href="{{ path('notification_index') }}" data-turbo="false">
+    🔔 Notifications
+    {% if unreadCount > 0 %}
+      <span class="notif-badge">{{ unreadCount }}</span>
+    {% endif %}
+  </a>
+</li>
+{% if unreadCount > 0 %}
+  <li><hr class="dropdown-divider"></li>
+  <li><h6 class="dropdown-header">Récentes</h6></li>
+  {% for notif in recentNotifications|slice(0, 4) %}
+    <li>
+      <form method="post" action="{{ path('notification_read', {id: notif.id}) }}" style="display:block;">
+        <button type="submit" class="dropdown-item notif-drop-item">
+          <span class="notif-drop-msg">{{ notif.message|length > 45 ? notif.message|slice(0, 45) ~ '…' : notif.message }}</span>
+        </button>
+      </form>
+    </li>
+  {% endfor %}
+  <li><a class="dropdown-item text-center" href="{{ path('notification_index') }}" data-turbo="false" style="color:#fbbf24;font-size:0.8rem;">Voir toutes les notifications →</a></li>
+{% endif %}

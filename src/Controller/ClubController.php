@@ -7,6 +7,7 @@ use App\Entity\ClubMember;
 use App\Entity\Recrutement;
 use App\Form\ClubType;
 use App\Repository\ClubRepository;
+use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -54,7 +55,7 @@ final class ClubController extends AbstractController
 
     #[Route('/club/new', name: 'app_club_new')]
 
-public function new(Request $request, EntityManagerInterface $em, SluggerInterface $slugger): Response
+public function new(Request $request, EntityManagerInterface $em, SluggerInterface $slugger, NotificationService $notif): Response
 {
     $club = new Club();
     $form = $this->createForm(ClubType::class, $club);
@@ -88,6 +89,7 @@ public function new(Request $request, EntityManagerInterface $em, SluggerInterfa
         $em->persist($club);
         $em->flush();
 
+        $notif->createForAdmins('club', 'Nouveau club proposé : ' . $club->getName(), $this->generateUrl('app_club_pending'));
         $this->addFlash('success', 'Votre proposition a été envoyée. En attente de validation.');
         return $this->redirectToRoute('app_club_index');
     }
@@ -276,12 +278,20 @@ private function isClubPresident($user, Club $club, EntityManagerInterface $em):
         'club' => $club,
         'role' => 'President',
     ]);
-    return $member !== null;
+    if ($member !== null) {
+        return true;
+    }
+    return $club->getProposedBy() === $user && $club->getStatus() === 'active';
 }
 
     #[Route('/{id}', name: 'app_club_delete', methods: ['POST'])]
     public function delete(Request $request, Club $club, EntityManagerInterface $entityManager): Response
     {
+        if (!$this->isGranted('ROLE_ADMIN')) {
+            $this->addFlash('error', 'Accès refusé.');
+            return $this->redirectToRoute('app_club_index');
+        }
+
         if ($this->isCsrfTokenValid('delete'.$club->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($club);
             $entityManager->flush();
@@ -301,8 +311,13 @@ public function pending(ClubRepository $repo): Response
 
 #[Route('/admin/clubs/{id}/review', name: 'app_club_review', methods: ['POST'])]
 #[IsGranted('ROLE_ADMIN')]
-public function review(Club $club, Request $request, EntityManagerInterface $em): Response
+public function review(Club $club, Request $request, EntityManagerInterface $em, NotificationService $notif): Response
 {
+    if (!$this->isCsrfTokenValid('club-review'.$club->getId(), $request->request->get('_token'))) {
+        $this->addFlash('error', 'Token CSRF invalide.');
+        return $this->redirectToRoute('admin_dashboard');
+    }
+
     $action = $request->request->get('action');
 
   if ($action === 'approve') {
@@ -323,14 +338,16 @@ public function review(Club $club, Request $request, EntityManagerInterface $em)
         $em->persist($member);
     }
 
+    $notif->create($club->getProposedBy(), 'review', 'Votre club "' . $club->getName() . '" a été approuvé !', $this->generateUrl('app_club_show', ['id' => $club->getId()]));
     $this->addFlash('success', 'Club approuvé et président ajouté.');
 } elseif ($action === 'reject') {
         $club->setStatus('rejected');
+        $notif->create($club->getProposedBy(), 'review', 'Votre club "' . $club->getName() . '" a été rejeté.', null);
         $this->addFlash('warning', 'Club rejeté.');
     }
 
     $em->flush();
 
-    return $this->redirectToRoute('app_club_pending');
+    return $this->redirectToRoute('admin_dashboard');
 }
 }
