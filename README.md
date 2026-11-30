@@ -131,13 +131,13 @@ php bin/console doctrine:migrations:migrate
 symfony server:start        # or: php -S 127.0.0.1:8000 -t public
 ```
 
-Open **http://127.0.0.1:8000**, register an account, then promote it if needed:
+Open **http://127.0.0.1:8000**, register an account, then create the first administrator:
 
 ```bash
-php bin/console app:user:promote you@example.com ROLE_ADMIN
+php bin/console app:create-admin admin@iset.tn "change-me" Benzina Mouhib
 ```
 
-> The command name depends on your Symfony version; alternatively update the `roles` column directly in the `user` table.
+The command takes `email`, `password`, `nom`, `prenom` and an optional `matricule`.
 
 ### Docker (optional)
 
