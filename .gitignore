@@ -1,4 +1,11 @@
 
+###> app secrets & local tools ###
+/.env
+/.env.dev
+/.env.test
+/symfony.exe
+###< app secrets & local tools ###
+
 ###> symfony/framework-bundle ###
 /.env.local
 /.env.local.php
